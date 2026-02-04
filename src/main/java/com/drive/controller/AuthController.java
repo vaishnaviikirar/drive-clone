@@ -1,5 +1,7 @@
 package com.drive.controller;
 
+import com.drive.dto.AuthResponse;
+import com.drive.dto.LoginRequest;
 import com.drive.dto.RegisterRequest;
 import com.drive.service.AuthService;
 import jakarta.validation.Valid;
@@ -20,5 +22,12 @@ public class AuthController {
     ) {
         authService.register(request);
         return ResponseEntity.ok("User registered successfully");
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request
+    ) {
+        return ResponseEntity.ok(authService.login(request));
     }
 }
