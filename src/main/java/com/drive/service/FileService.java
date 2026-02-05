@@ -10,4 +10,6 @@ public interface FileService {
     FileMetadata uploadFile(MultipartFile file, String userEmail);
 
     List<FileMetadata> getFilesForUser(String userEmail);
+
+    FileMetadata getFile(Long id, String email);
 }

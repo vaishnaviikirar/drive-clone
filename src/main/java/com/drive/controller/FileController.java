@@ -4,10 +4,15 @@ import com.drive.dto.FileResponse;
 import com.drive.entity.FileMetadata;
 import com.drive.service.FileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,22 +26,42 @@ public class FileController {
     @PostMapping("/upload")
     public ResponseEntity<FileResponse> uploadFile(
             @RequestParam("file") MultipartFile file,
-            @RequestParam("userEmail") String userEmail
+            Authentication authentication
     ) {
-        FileMetadata metadata = fileService.uploadFile(file, userEmail);
+        String email = authentication.getName();
+        FileMetadata metadata = fileService.uploadFile(file, email);
         return ResponseEntity.ok(mapToResponse(metadata));
     }
 
     @GetMapping
     public ResponseEntity<List<FileResponse>> getUserFiles(
-            @RequestParam String userEmail
+            Authentication authentication
     ) {
-        List<FileMetadata> files = fileService.getFilesForUser(userEmail);
+        String email = authentication.getName();
+        List<FileMetadata> files = fileService.getFilesForUser(email);
+
         return ResponseEntity.ok(
                 files.stream()
                         .map(this::mapToResponse)
                         .collect(Collectors.toList())
         );
+    }
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<Resource> downloadFile(
+            @PathVariable Long id,
+            Authentication authentication
+    ) throws IOException {
+        String email = authentication.getName();
+        FileMetadata file = fileService.getFile(id, email);
+
+        FileSystemResource resource = new FileSystemResource(file.getStoragePath());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + file.getFileName() + "\"")
+                .contentLength(resource.contentLength())
+                .body(resource);
     }
 
     private FileResponse mapToResponse(FileMetadata metadata) {

@@ -55,10 +55,32 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public List<FileMetadata> getFilesForUser(String userEmail) {
+        return List.of();
+    }
+
+//    @Override
+//    public List<FileMetadata> getFilesForUser(String userEmail) {
+//
+//        User user = userRepository.findByEmail(userEmail)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        return fileMetadataRepository.findByOwner(user);
+//    }
+
+    @Override
+    public FileMetadata getFile(Long fileId, String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return fileMetadataRepository.findByOwner(user);
+        FileMetadata file = fileMetadataRepository.findById(fileId)
+                .orElseThrow(() -> new RuntimeException("File not found"));
+
+        if (!file.getOwner().getId().equals(user.getId())) {
+            throw new RuntimeException("Access denied");
+        }
+
+        return file;
     }
+
 }
